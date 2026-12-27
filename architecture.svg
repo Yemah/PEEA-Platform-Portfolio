@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 460" width="1160" height="460" role="img" aria-labelledby="titre description">
+  <title id="titre">PEEA Platform — accès temporaire aux applications privées</title>
+  <desc id="description">Le navigateur passe par un tunnel SSH vers une machine virtuelle temporaire. Un relais HTTPS interne distribue les requêtes vers Gate et Dashboard. Gate écrit les entrées dans PostgreSQL et Dashboard lit les compteurs. La machine virtuelle et le relais sont supprimés après la démonstration.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#087666"/>
+    </marker>
+    <marker id="temp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#a55313"/>
+    </marker>
+    <style>
+      text{font-family:Arial,'Liberation Sans',sans-serif;fill:#103641}
+      .label{font-size:17px;font-weight:700;letter-spacing:1.6px}
+      .name{font-size:24px;font-weight:700}
+      .note{fill:#395765;font-size:19px}
+      .route{fill:#075e54;font-size:18px;font-weight:700}
+      .amber{fill:#924714}
+      .flow{stroke:#087666;stroke-width:3;fill:none;stroke-linejoin:round;marker-end:url(#arrow)}
+      .short{stroke:#a55313;stroke-width:3;stroke-dasharray:8 6;fill:none;marker-end:url(#temp)}
+    </style>
+  </defs>
+  <rect width="1160" height="460" rx="18" fill="#f3f7f8"/>
+  <rect x="236" y="18" width="906" height="424" rx="16" stroke="#90b5b7" stroke-width="1.6" fill="#e2f1ef"/>
+  <text class="label" x="257" y="53">RÉSEAU VIRTUEL  /  SWITZERLAND NORTH</text>
+  <rect x="466" y="79" width="427" height="338" rx="12" fill="#f8fcfb" stroke="#abcfca" stroke-width="1.5"/>
+  <text class="label" x="486" y="110">AZURE CONTAINER APPS</text>
+  <text class="label" x="25" y="53">POSTE LOCAL</text>
+  <g fill="#fff" stroke="#b2c7cb" stroke-width="2">
+    <rect x="18" y="188" width="169" height="112" rx="10"/>
+  </g>
+  <text class="name" x="102" y="236" text-anchor="middle">Navigateur</text>
+  <text class="note" x="102" y="267" text-anchor="middle">Boucle locale</text>
+  <g fill="#fff6e8" stroke="#bf773c" stroke-width="2" stroke-dasharray="7 4">
+    <rect x="256" y="188" width="154" height="112" rx="10"/>
+    <rect x="483" y="188" width="135" height="112" rx="10"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="name" x="333" y="234">VM SSH</text>
+    <text class="note" x="333" y="265">IP filtrée</text>
+    <text class="name" x="550" y="234">Relais</text>
+    <text class="note" x="550" y="265">Filtre HTTP</text>
+  </g>
+  <path class="short" d="M187 244H252"/>
+  <text class="route amber" x="220" y="231" text-anchor="middle">SSH</text>
+  <path class="short" d="M410 244H479"/>
+  <text class="route amber" x="446" y="231" text-anchor="middle">HTTPS</text>
+  <path class="short" d="M618 244H654V176H686"/>
+  <path class="short" d="M654 244V347H686"/>
+  <text class="route amber" x="618" y="161">HTTPS</text>
+  <g fill="#103641">
+    <rect x="690" y="130" width="183" height="94" rx="10"/>
+    <rect x="690" y="300" width="183" height="94" rx="10"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="name" x="781" y="170" style="fill:white">Gate</text>
+    <text class="note" x="781" y="198" style="fill:#b9f1dc">Validation</text>
+    <text class="name" x="781" y="340" style="fill:white">Dashboard</text>
+    <text class="note" x="781" y="369" style="fill:#b9f1dc">Supervision</text>
+  </g>
+  <path class="flow" d="M873 177H1038V199"/>
+  <path class="flow" d="M873 347H1038V320"/>
+  <text class="route" x="991" y="161" text-anchor="middle">Lecture et écriture</text>
+  <text class="route" x="990" y="376" text-anchor="middle">Lecture seule</text>
+  <rect x="931" y="203" width="193" height="113" rx="10" fill="#fff" stroke="#087666" stroke-width="2"/>
+  <text class="name" text-anchor="middle" x="1027" y="248">PostgreSQL 16</text>
+  <text class="note" text-anchor="middle" x="1027" y="280">DNS privé · TLS</text>
+  <path d="M25 374H59" stroke="#a55313" stroke-width="3" stroke-dasharray="8 6"/>
+  <text class="route amber" x="68" y="380">Accès temporaire</text>
+  <path d="M25 410H59" stroke="#087666" stroke-width="3"/>
+  <text class="route" x="68" y="416">Flux applicatif</text>
+</svg>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEEA Platform — Architecture Azure et exercices de reprise</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#103641;--muted:#415d67;--teal:#026d60;--mint:#9aeecd;--line:#cddcde}
+body{margin:0;color:var(--ink);background:#e8eff0;font:15px/1.44 'Inter',Arial,sans-serif}
+article{width:210mm;min-height:297mm;margin:20px auto;background:white;position:relative;padding:13mm 14mm 20mm}
+header,footer,.brand,.split{display:flex;align-items:center;justify-content:space-between}
+header,.label,footer{font:bold 11px/1.4 'DM Mono',monospace;text-transform:uppercase;letter-spacing:1.15px}
+header{margin-bottom:26px}
+.brand{font:800 17px 'Inter',Arial,sans-serif;letter-spacing:-.4px;text-transform:none;gap:10px}
+.logo{width:22px;height:20px;border:5px solid var(--teal);border-bottom:0;position:relative}
+.logo:after{content:"";position:absolute;background:var(--teal);width:4px;height:11px;bottom:0;left:4px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:38px;line-height:1.08;letter-spacing:-1.6px;margin:9px 0 13px}
+h2{font-size:21px;letter-spacing:-.65px;margin-bottom:8px;line-height:1.2}
+h3{font-size:16px;letter-spacing:-.35px;margin-bottom:5px}
+p,figcaption{color:var(--muted)}
+.label{color:var(--teal)}
+.lead{font-size:16px;line-height:1.5}
+.hero{background:var(--ink);padding:24px 26px 26px;color:#fff;border-radius:12px}
+.hero .label{color:var(--mint)}
+.hero .lead{color:#e4f6f2}
+img{display:block;width:100%;height:auto}
+figure{margin:24px 0}
+figcaption{font-size:13px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.grid section{border-top:2px solid var(--teal);padding-top:12px}
+.bottom{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+footer{position:absolute;bottom:10mm;left:14mm;right:14mm;border-top:1px solid var(--line);padding-top:11px;color:var(--muted)}
+footer span:last-child{color:var(--teal)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;padding:17px 0 20px;margin:20px 0;border-block:1px solid var(--line)}
+.stats div{padding:0 12px 0 18px;font-size:13px;color:var(--muted)}
+.stats div+div{border-left:1px solid var(--line)}
+.stats div:first-child{padding-left:0}
+.stats b{display:block;font-size:29px;font-weight:750;color:var(--teal);letter-spacing:-1.1px}
+.steps{display:grid;grid-template-columns:30px 1fr;gap:14px 12px;margin:17px 0 23px}
+.steps b{font:700 13px 'DM Mono',monospace;color:var(--teal);border-top:2px solid;padding-top:5px}
+.steps strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35;margin-top:12px}
+td,th{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--teal);background:#edf6f5}
+td:first-child{font-weight:bold;width:28%}
+td:nth-child(2){width:25%;font-weight:600}
+aside{background:#edf6f5;border-left:4px solid var(--teal);margin-top:21px;padding:15px 19px}
+@media print{
+  body{font-size:14px;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  article{width:210mm;min-height:296mm;margin:0;break-after:page}
+  article:last-child{break-after:auto}
+  .steps{gap:10px 12px;margin:12px 0 16px}
+  .stats{margin:14px 0;padding:12px 0 15px}
+  td,th{padding:7px 8px}
+  .lead{font-size:15px}
+  aside{margin-top:16px}
+}
+@media screen and (max-width:800px){
+  article{width:100%;padding:6vw;min-height:auto;margin:0 0 12px}
+  footer{position:static;margin-top:25px}
+  h1{font-size:32px}
+  header,.brand,footer{flex-wrap:wrap;row-gap:8px}
+  .grid,.stats{grid-template-columns:1fr;gap:16px}
+  .stats div,.stats div+div{padding:0;border:0}
+  .hero{padding:20px}
+  table{font-size:13px}
+  td,th{padding:7px 4px;overflow-wrap:anywhere}
+  figure{overflow:auto}
+  img{min-width:630px}
+}
+</style>
+</head>
+<body>
+<article>
+  <header><span class="brand"><i class="logo"></i>PEEA Platform</span><span>Étude de cas &nbsp; / &nbsp; Azure</span></header>
+  <div class="hero">
+    <div class="label">Architecture réseau et sécurité</div>
+    <h1>Un billet, une seule entrée</h1>
+    <p class="lead">Si deux agents scannent le même billet à des portes différentes, une seule entrée doit être enregistrée. Gate valide le passage. Dashboard donne au superviseur une vue des entrées et des refus.</p>
+  </div>
+  <figure>
+    <img src="architecture.svg" alt="Un tunnel SSH et un relais HTTPS temporaires permettent de joindre Gate et Dashboard. Les deux applications communiquent avec PostgreSQL sur le réseau privé.">
+    <figcaption>Accès de démonstration. La machine virtuelle accepte une seule IP source en SSH. Le relais limite les routes accessibles. L’opérateur retire la machine et le relais en fin de session.</figcaption>
+  </figure>
+  <div class="grid">
+    <section>
+      <h3>Empêcher les doubles entrées</h3>
+      <p>Dans PostgreSQL, le billet est la clé primaire de la table des entrées. Une nouvelle tentative sur un billet utilisé est un doublon. Une requête rejouée avec le même identifiant de scan ne doit compter qu’une fois.</p>
+    </section>
+    <section>
+      <h3>Séparer les droits</h3>
+      <p>Gate peut enregistrer des scans et des entrées. Dashboard peut uniquement lire les colonnes utiles aux statistiques. Chaque application dispose de sa propre identité managée et d’un coffre Azure Key Vault distinct.</p>
+    </section>
+  </div>
+  <section class="bottom">
+    <h2>Où s’arrête le réseau privé</h2>
+    <p>Les applications utilisent un environnement Azure Container Apps interne. PostgreSQL refuse les accès publics. Le registre d’images et les coffres conservent leurs points d’accès réseau publics, avec des droits attribués aux identités par rôle.</p>
+  </section>
+  <footer><span>Laboratoire &nbsp; / &nbsp; Décembre 2026</span><span>Architecture &nbsp; 01 / 02</span></footer>
+</article>
+<article>
+  <header><span class="brand"><i class="logo"></i>PEEA Platform</span><span>Étude de cas &nbsp; / &nbsp; Azure</span></header>
+  <div class="label">Exploitation et reprise</div>
+  <h1>Du déploiement à la restauration</h1>
+  <p class="lead">Que faire si une mise à jour échoue ou si des données sont altérées ? Le laboratoire a testé le retour à la version précédente des applications et la restauration des données à un instant choisi.</p>
+  <div class="stats">
+    <div><b>34</b>ressources Terraform sans dérive au contrôle final</div>
+    <div><b>4</b>règles Azure Monitor actives sur les deux applications</div>
+    <div><b>3 sur 3</b>tables métier identiques après restauration</div>
+  </div>
+  <h2>Trois contrôles en conditions de laboratoire</h2>
+  <div class="steps">
+    <b>01</b><p><strong>Publier les images contrôlées.</strong> GitHub Actions construit les deux images et produit un inventaire CycloneDX par image. Trivy bloque les résultats HIGH et CRITICAL. La publication utilise OIDC et une identité dédiée au registre Azure.</p>
+    <b>02</b><p><strong>Revenir à la version précédente.</strong> L’opérateur sélectionne les images par leur empreinte. Un test HTTPS privé a confirmé le bon fonctionnement après le déploiement, après le retour à la version 0.3.0 et après le redéploiement.</p>
+    <b>03</b><p><strong>Vérifier la réception des alertes.</strong> Sur Gate, la règle a signalé 8 refus pour un seuil de 5 en cinq minutes. Les courriels de déclenchement et de résolution sont arrivés. Le comptage après démarrage à froid reste parfois incomplet.</p>
+  </div>
+  <h2>Restauration ponctuelle de PostgreSQL (PITR)</h2>
+  <p>La restauration a créé un serveur privé dans la même région. La copie contenait le témoin A, inscrit avant l’instant choisi, et excluait le témoin B, inscrit après. Les applications sont restées sur la source.</p>
+  <table>
+    <thead><tr><th>Mesure</th><th>Résultat</th><th>Interprétation</th></tr></thead>
+    <tbody>
+      <tr><td>Âge du témoin</td><td>Au plus 30 s</td><td>Objectif de perte de données (RPO) de 5 min respecté pour ce témoin.</td></tr>
+      <tr><td>Création Azure</td><td>9 min 19 s</td><td>De la demande au succès de l’opération Azure, hors validation SQL.</td></tr>
+      <tr><td>Reprise (RTO)</td><td>14 h 20 min 54 s</td><td>Borne indicative jusqu’au contrôle SQL, attente comprise. L’objectif de 60 min reste à démontrer.</td></tr>
+    </tbody>
+  </table>
+  <aside>
+    <h3>Pourquoi le contrôle SQL a eu lieu le lendemain</h3>
+    <p>Les tags de session manquaient sur la copie. Le script a bloqué la suppression par précaution. Le journal Azure et les témoins SQL ont permis de rattacher la copie à la session. Le retrait de la copie, des tâches temporaires et des témoins a ensuite été vérifié.</p>
+  </aside>
+  <footer><span>Laboratoire &nbsp; / &nbsp; Décembre 2026</span><span>Résultats &nbsp; 02 / 02</span></footer>
+</article>
+</body>
+</html>
