@@ -8,6 +8,16 @@ J’ai déployé deux applications dans Azure Container Apps. **Gate** valide le
 
 [Lire la fiche de deux pages (PDF)](PEEA-Platform-Azure.pdf) · [Examiner les exercices et leurs limites](RESULTATS.md)
 
+## Un billet présenté à deux portes
+
+Le 28 décembre 2026, j’ai validé le billet Médias à la porte A, puis présenté le même code à la porte B. Gate a refusé la seconde entrée. Le tableau de bord a enregistré **un doublon de plus et toujours trois entrées** sur le lot.
+
+| Porte A · Première présentation | Porte B · Nouvelle tentative |
+| :---: | :---: |
+| ![Gate autorise le passage en A et affiche trois entrées](captures/autorisation.png) | ![Gate signale un billet déjà utilisé en B et affiche toujours trois entrées](captures/doublon.png) |
+
+[Voir le déroulé, les compteurs avant et après et le relevé Azure Monitor](PREUVES.md)
+
 ## Architecture et accès
 
 ![Accès temporaire aux applications internes Gate et Dashboard et flux vers PostgreSQL 16](architecture.svg)
